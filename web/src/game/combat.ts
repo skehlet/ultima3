@@ -251,7 +251,7 @@ export function shareExperience(world: World, killer: number, exp: number): [num
   if (living.length === 0) return [[killer, exp]];
   const each = Math.floor(exp / living.length);
   const odd = exp % living.length;
-  const total = (m: number) => world.member(m).bytes[30] * 100 + world.member(m).bytes[31];
+  const total = (m: number) => world.member(m).totalExperience;
   const behind = [...living].sort((a, b) => total(a) - total(b)).slice(0, odd); // a stable sort: ties keep the order
   return living.map((m) => [m, each + (behind.includes(m) ? 1 : 0)] as [number, number]).filter(([, share]) => share > 0);
 }
