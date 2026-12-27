@@ -57,6 +57,8 @@ interface Prefs {
   shader: ShaderChoice;
   /** The top-down views glide from square to square (glide.ts); on unless turned off, for players new and old. */
   smoothMotion: boolean;
+  /** Party in line: the others walk behind the leader in towns (partyStyle.ts); off unless chosen. */
+  partyLine: boolean;
   /** The letters' font (Visuals, lettering.ts): the look's own unless another is chosen. */
   font: FontChoice;
   autoCombat: boolean;
@@ -98,6 +100,7 @@ const DEFAULT_PREFS: Prefs = {
   tiles: 'Remastered',
   shader: defaultShader('Remastered'),
   smoothMotion: true,
+  partyLine: false,
   font: 'look',
   autoCombat: false,
   poisonKills: false,
@@ -136,6 +139,7 @@ function loadPrefs(): Prefs {
     prefs.shader = shaderFromPrefs(saved, prefs.tiles);
     delete (prefs as { scanlines?: unknown }).scanlines;
     if (typeof prefs.smoothMotion !== 'boolean') prefs.smoothMotion = DEFAULT_PREFS.smoothMotion;
+    if (typeof prefs.partyLine !== 'boolean') prefs.partyLine = DEFAULT_PREFS.partyLine;
     prefs.font = validFont(prefs.font);
     if (typeof prefs.batterySaver !== 'boolean') prefs.batterySaver = DEFAULT_PREFS.batterySaver;
     if (!INPUT_PACE_NAMES.includes(prefs.maxInput)) prefs.maxInput = DEFAULT_PREFS.maxInput;
@@ -330,6 +334,7 @@ async function start(): Promise<void> {
   // A set asked for in the address (development) comes with its own shader, as a set chosen does.
   screen.shader = tilesAsked && tilesAsked !== prefs.tiles ? defaultShader(tilesAsked) : prefs.shader;
   screen.smoothMotion = prefs.smoothMotion;
+  screen.partyLine = prefs.partyLine;
   await screen.setFont(prefs.font, false); // before anything is drawn
   screen.batterySaver = prefs.batterySaver;
   screen.maxInput = prefs.maxInput;
@@ -354,6 +359,7 @@ async function start(): Promise<void> {
       tiles: screen.tileSetName === tilesAsked ? prefs.tiles : screen.tileSetName,
       shader: screen.tileSetName === tilesAsked ? prefs.shader : screen.shader,
       smoothMotion: screen.smoothMotion,
+      partyLine: screen.partyLine,
       font: screen.font,
       autoCombat: world.autoCombat,
       poisonKills: world.poisonKills,

@@ -41,6 +41,7 @@ import { PlayerRecord, levelUpDue, statusLetter } from '../game/player.ts';
 import { commandMenu } from '../game/context.ts';
 import { hasMagic } from '../game/whom.ts';
 import { memberShape } from '../game/combat.ts';
+import { partyStyle, type PartyStyle } from './partyStyle.ts';
 import { TILE_SETS, helpPages, isModern, PAGE_ROWS, PAGE_WIDTH, tileSetLabel } from './help.ts';
 import { journalCard, journalSnapshot, journalTop, wordCard, type JournalLine } from '../game/journal.ts';
 import { TIPS, tipPages, type Tip } from '../game/tips.ts';
@@ -279,6 +280,8 @@ export class Screen implements GameIO {
   private wideFor: Viewport | null = null;
   /** Smooth motion (Visuals): the top-down views glide from square to square (glide.ts). Off: they jump, as ever. */
   smoothMotion = false;
+  /** Party in line (Visuals): the others walk behind the leader in towns. Off: the leader alone (partyStyle.ts). */
+  partyLine = false;
   /** Font (Visuals, lettering.ts): the letters in the look's own font, or one chosen whatever the look. */
   private fontChoice: FontChoice = 'look';
   /** The chosen font's sheet, once loaded (null for the look's own). */
@@ -440,17 +443,9 @@ export class Screen implements GameIO {
   private readonly letters: LetterLayer;
   /** True while the Pause menu is up: it holds the game paused, and says so itself, so no PAUSED box. */
   private pauseShown = false;
-  /**
-   * How the party on foot is drawn here: 'grid' is the 2x2 of members (U3 2026,
-   * overworld), 'leader' the first living member alone (Remastered, overworld, as
-   * the Ultima V port shows its Avatar), 'line' the leader with the others following
-   * in a line (the modern sets in towns and castles, Nintendo everywhere), 'symbol'
-   * the Apple II's single figure.
-   */
-  private get partyStyle(): 'grid' | 'leader' | 'line' | 'symbol' {
-    if (this.tileSetName === 'Nintendo') return 'line';
-    if (isModern(this.tileSetName)) return this.world.inTownOrCastle ? 'line' : this.tileSetName === 'Remastered' ? 'leader' : 'grid';
-    return 'symbol';
+  /** How the party on foot is drawn here (partyStyle.ts). */
+  private get partyStyle(): PartyStyle {
+    return partyStyle(this.tileSetName, this.world.inTownOrCastle, this.partyLine);
   }
   /** The modern sets alone show the red burst on a hit instead of the HIT tile. */
   private get burstTiles(): boolean {
@@ -1337,7 +1332,7 @@ export class Screen implements GameIO {
     }
   }
 
-  /** Visuals: the tile set (its own list of sets), the shader, Smooth motion and the font. */
+  /** Visuals: the tile set (its own list of sets), the shader, Smooth motion, Party in line and the font. */
   private async visualsMenu(): Promise<void> {
     await this.settingsList(
       'Visuals',
@@ -1345,6 +1340,7 @@ export class Screen implements GameIO {
         { key: 'T', label: `Tiles: ${tileSetLabel(this.tileSetName)}` },
         { key: 'S', label: `Shader: ${this.shader}` },
         { key: 'M', label: `Smooth motion: ${onOff(this.smoothMotion)}` },
+        { key: 'P', label: `Party in line: ${onOff(this.partyLine)}` },
         { key: 'F', label: `Font: ${FONT_LABELS[this.fontChoice]}` },
       ],
       async (key) => {
@@ -1352,6 +1348,10 @@ export class Screen implements GameIO {
         else if (key === 'F') await this.setFont(nextFont(this.fontChoice));
         else if (key === 'S') this.shader = nextShader(this.shader, !this.gpu.unavailable);
         else if (key === 'M') this.smoothMotion = !this.smoothMotion;
+        else if (key === 'P') {
+          this.partyLine = !this.partyLine;
+          this.redrawMap();
+        }
       },
     );
   }
@@ -2982,8 +2982,8 @@ export class Screen implements GameIO {
    * the overworld they are at half size in a 2x2 grid in marching order
    * (1 top left, 2 top right, 3 bottom left, 4 bottom right), which sells
    * the scale of the map. In a town or castle the first living member
-   * stands here at full size and the others follow in a line behind (see
-   * `world.trail`); with the Nintendo tiles the line is used everywhere, as
+   * stands here at full size and, with Party in line on, the others follow in a line behind
+   * (see `world.trail`); with the Nintendo tiles the line is used everywhere, as
    * the NES did. A poisoned member is drawn all in green; a dead one, or
    * ashes, is not drawn. The other tile sets keep the Apple II's single figure.
    */
