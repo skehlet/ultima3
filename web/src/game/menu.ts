@@ -16,7 +16,7 @@
 import { World } from './world.ts';
 import { Location } from './party.ts';
 import { shipsToKeep } from './pirates.ts';
-import { PlayerOffset, PlayerRecord, ROSTER_SIZE } from './player.ts';
+import { PlayerOffset, PlayerRecord, ROSTER_SIZE, STARTING_HIT_POINTS } from './player.ts';
 import { Music, type GameIO, type MenuOption } from './io.ts';
 import { randomName } from './names.ts';
 import { emptyJournal } from './journal.ts';
@@ -577,8 +577,8 @@ export async function createCharacter(world: World, io: GameIO): Promise<void> {
   p.bytes[20] = values[2];
   p.bytes[21] = values[3];
   p.status = 'G';
-  p.bytes[27] = 100; // hit points
-  p.bytes[29] = 100; // max hit points
+  p.bytes[27] = STARTING_HIT_POINTS;
+  p.bytes[29] = STARTING_HIT_POINTS; // and at most
   p.bytes[32] = 1; // food 150
   p.bytes[33] = 50;
   p.bytes[36] = 150; // gold

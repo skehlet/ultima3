@@ -11,7 +11,7 @@ import { MapId } from '../src/data/resources.ts';
 import { PlayerOffset, type PlayerRecord } from '../src/game/player.ts';
 import { mostHurt, poisoned, fallen, ashes, unmarked, bestCaster } from '../src/game/whom.ts';
 
-// The default party: Tatiana the thief, Roderic the ranger, Norric the cleric and Ghiselle the wizard, 100 hit points
+// The default party: Tatiana the thief, Roderic the ranger, Norric the cleric and Ghiselle the wizard, 150 hit points
 // each and no mana.
 const CLERIC = 2;
 
@@ -30,12 +30,12 @@ describe('where a "Who?" starts', () => {
   it('a heal on the most hurt living member, ties to the most hit points, then marching order', () => {
     const world = newWorld();
     expect(mostHurt(world)).toBeUndefined(); // nobody hurt: the first member, as ever
-    world.member(1).hitPoints = 70;
-    world.member(3).hitPoints = 40;
+    world.member(1).hitPoints = 120;
+    world.member(3).hitPoints = 90;
     expect(mostHurt(world)).toBe(3);
     world.member(3).status = 'D';
     expect(mostHurt(world)).toBe(1); // the dead are not healed
-    world.member(0).bytes[PlayerOffset.MaxHitPointsLo] = 130; // 30 short, as Roderic is, with more hit points left
+    world.member(0).bytes[PlayerOffset.MaxHitPointsLo] = 180; // 30 short, as Roderic is, with more hit points left
     expect(mostHurt(world)).toBe(0);
   });
 
@@ -44,7 +44,7 @@ describe('where a "Who?" starts', () => {
     expect([poisoned(world), fallen(world), ashes(world)]).toEqual([undefined, undefined, undefined]);
     world.member(1).status = 'P';
     world.member(2).status = 'P';
-    world.member(2).hitPoints = 120;
+    world.member(2).hitPoints = 170;
     world.member(3).status = 'D';
     world.member(0).status = 'A';
     expect([poisoned(world), fallen(world), ashes(world)]).toEqual([2, 3, 0]);

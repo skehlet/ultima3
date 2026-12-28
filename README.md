@@ -467,6 +467,9 @@ These apply whatever tile set and sound set are chosen.
   bags; dispersing deals them out. The Hand command is gone.
 - Gems, keys, powders and torches are the party's too, so Peer, Unlock,
   Negate time and Ignite never ask whose.
+- Characters begin with 150 hit points, as in the original, where LairWare's
+  began with 100: 550 at level 5. Those in an older save gain the missing 50
+  when it is loaded.
 - Lord British's raise adds the hundred hit points as well as the room for
   them, and his prompt lists only the members due a level.
 

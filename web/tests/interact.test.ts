@@ -374,7 +374,8 @@ describe('menus', () => {
     expect(p.classLetter).toBe('W');
     expect(p.race).toBe('E');
     expect(p.intelligence).toBe(15);
-    expect(p.hitPoints).toBe(100);
+    expect(p.hitPoints).toBe(150);
+    expect(p.maxHitPoints).toBe(150);
 
     // Pick entry 5, then Done, then Modern at "Choose Thine Adventure!".
     io.keys = ['5', 'D', ' ', 'M'];
@@ -572,15 +573,15 @@ describe('Lord British', () => {
     m.setTileUnder(0, MapValue.Floor);
     m.setPosition(0, 21, 20);
     world.putXYVal(MapValue.LordBritish, 21, 20);
-    const p = world.member(2); // the third member has earned a level: level index 1 with 100 max hit points
+    const p = world.member(2); // the third member has earned a level: level index 1 with 150 max hit points
     p.bytes[30] = 1;
     io.keys = ['3']; // the prompt lists only the due member on a controller; a keyboard still types the number
     await transactToward(world, io, 1, 0);
     expect(io.output).toContain('Transact-3');
     expect(io.output.toUpperCase()).toContain('GREATER');
-    expect(p.maxHitPoints).toBe(200);
-    expect(p.hitPoints).toBe(200); // the raise comes with the hit points, not just the room
-    expect(world.member(0).maxHitPoints).toBe(100);
+    expect(p.maxHitPoints).toBe(250);
+    expect(p.hitPoints).toBe(250); // the raise comes with the hit points, not just the room
+    expect(world.member(0).maxHitPoints).toBe(150);
   });
 });
 

@@ -12,7 +12,7 @@
 
 import { World, blockExodusApproach, RULES, STARVATION_MODES, TIMER_MODES, type Rules, type Starvation, type Timer } from './world.ts';
 import { Location } from './party.ts';
-import { ROSTER_SIZE } from './player.ts';
+import { ROSTER_SIZE, restoreStartingHitPoints } from './player.ts';
 import { MapId } from '../data/resources.ts';
 import { type JournalState, JOURNAL_FLAGS, emptyJournal, upgradeJournal } from './journal.ts';
 import { type Appearance, validAppearance } from './appearance.ts';
@@ -168,6 +168,7 @@ export function restore(world: World, data: SaveData, settings = true): boolean 
 
     world.party.bytes.set(party);
     world.roster.bytes.set(roster);
+    world.roster.players.forEach(restoreStartingHitPoints); // characters made when they began with 100
     surface.tiles.set(tiles);
     blockExodusApproach(surface, world.diagonalMoves); // the save may have been made with the other setting
     surface.monsters.bytes.set(monsters);

@@ -17,7 +17,7 @@ import { AutoMap, type MapMode } from './automap.ts';
 import { type GameResources, MapId, BASERES } from '../data/resources.ts';
 import { MonsterTable } from './monsterTable.ts';
 import { Party, Location, PARTY_RECORD_SIZE } from './party.ts';
-import { Roster, PLAYER_RECORD_SIZE, ROSTER_SIZE } from './player.ts';
+import { Roster, PLAYER_RECORD_SIZE, ROSTER_SIZE, restoreStartingHitPoints } from './player.ts';
 import { Random } from './random.ts';
 import { MapValue } from './tiles.ts';
 import { type JournalState, emptyJournal } from './journal.ts';
@@ -674,6 +674,7 @@ export class World {
   newGame(): void {
     this.party.bytes.set(this.resources.defaultParty);
     this.roster.bytes.set(this.resources.defaultRoster);
+    this.roster.players.forEach(restoreStartingHitPoints); // the shipped four were made with 100
     for (let m = 0; m < this.party.size; m++) this.member(m).inParty = true;
     this.poolPurses();
     this.poolGear();

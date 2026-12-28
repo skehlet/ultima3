@@ -21,7 +21,7 @@ import { MapId } from '../src/data/resources.ts';
 /**
  * The default party: 0 Tatiana (thief), 1 Roderic (ranger: cleric and
  * wizard spells), 2 Norric (cleric), 3 Ghiselle (wizard). Everyone starts
- * at 100 of 100 hit points.
+ * at 150 of 150 hit points.
  */
 function party(): { world: World; io: FakeIO } {
   const world = newWorld();
@@ -65,7 +65,7 @@ describe('the heal plan', () => {
     expect(healPlan(world)).toEqual({ caster: 2, spell: HEAL, target: 0 });
     hurt(world, 0, 5);
     world.member(2).mana = 55;
-    world.member(2).hitPoints = 100;
+    world.member(2).hitPoints = 150;
     // A small wound with Heal affordable is a Heal, never a Great heal.
     expect(healPlan(world)?.spell).toBe(HEAL);
   });

@@ -40,6 +40,37 @@ describe('save and restore', () => {
     expect(b.party.location).toBe(Location.Sosaria);
   });
 
+  it('gives characters who began with 100 hit points the 50 they were short, once', () => {
+    const a = newWorld();
+    const set = (m: number, hp: number, max: number, status: 'G' | 'P' | 'D' = 'G') => {
+      const p = a.member(m);
+      p.bytes[28] = max >> 8;
+      p.bytes[29] = max & 255;
+      p.hitPoints = hp;
+      p.status = status;
+    };
+    set(0, 500, 500);
+    set(1, 320, 500, 'P');
+    set(2, 0, 200, 'D');
+    set(3, 400, 550); // right already
+    const hits = (w: World) => [0, 1, 2, 3].map((m) => [w.member(m).hitPoints, w.member(m).maxHitPoints]);
+    const right = [
+      [550, 550],
+      [370, 550],
+      [0, 250],
+      [400, 550],
+    ];
+
+    const b = new World(a.resources);
+    expect(restore(b, savedCopy(a))).toBe(true);
+    expect(hits(b)).toEqual(right);
+    expect(b.roster.get(10).maxHitPoints).toBe(0); // an empty entry stays empty
+
+    const c = new World(a.resources);
+    expect(restore(c, savedCopy(b))).toBe(true);
+    expect(hits(c)).toEqual(right);
+  });
+
   it('saves a game in a town as the surface square it was entered from', () => {
     const a = newWorld();
     a.returnX = 46;

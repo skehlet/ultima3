@@ -230,6 +230,22 @@ export class PlayerRecord {
   }
 }
 
+/** A new character's hit points, now and at most: the original's 150, where LairWare's Macintosh port gave 100. */
+export const STARTING_HIT_POINTS = 150;
+
+/**
+ * Give a character made with 100 hit points the 50 they were short. Lord British only ever adds hundreds, so a maximum
+ * that is a whole number of hundreds began at 100; one ending in 50 is right already, and running this again does
+ * nothing. The fallen gain the room for them, not the points.
+ */
+export function restoreStartingHitPoints(p: PlayerRecord): void {
+  const max = p.maxHitPoints;
+  if (!p.exists || max === 0 || max % 100 !== 0) return;
+  p.bytes[PlayerOffset.MaxHitPointsHi] = Math.floor((max + 50) / 256);
+  p.bytes[PlayerOffset.MaxHitPointsLo] = (max + 50) % 256;
+  if (p.alive) p.addHitPoints(50);
+}
+
 /** The whole roster: 20 records in one buffer, so saving is a single copy. */
 export class Roster {
   readonly players: PlayerRecord[] = [];
